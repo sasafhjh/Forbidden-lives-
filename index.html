@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecos do Destino - RPG Dark / Amor Proibido</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #050508;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e0e0e6;
+        }
+
+        /* Ambient Background Overlay with Dark Atmospheric Glow */
+        .ambient-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 30%, #1a1525 0%, #050508 70%);
+            z-index: 1;
+        }
+
+        /* Main Container mimicking standard 16:9 or full-screen display */
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Cinematic Top Header / HUD */
+        .hud-header {
+            padding: 20px 40px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: #a393bf;
+            text-shadow: 0 0 10px rgba(163, 147, 191, 0.4);
+        }
+
+        .settings-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ccc;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .settings-btn:hover {
+            background: rgba(163, 147, 191, 0.2);
+            color: #fff;
+            border-color: #a393bf;
+        }
+
+        /* Central Visual Stage */
+        .visual-stage {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* Highly Styled Cinematic Card representing the character/scene */
+        .scene-card {
+            width: 100%;
+            max-width: 800px;
+            height: 420px;
+            background: #0d0d13;
+            border: 1px solid rgba(163, 147, 191, 0.15);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 40px rgba(163, 147, 191, 0.05);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            transition: all 0.5s ease;
+        }
+
+        /* Abstract Dark Graphic inside the card to simulate visual mood */
+        .character-avatar {
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(135deg, #181224 0%, #0a0813 100%);
+            position: relative;
+            border-right: 1px solid rgba(163, 147, 191, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .avatar-glow {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(163, 147, 191, 0.2) 0%, rgba(0,0,0,0) 70%);
+            position: absolute;
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        .avatar-silhouette {
+            width: 80px;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 40px 40px 10px 10px;
+            border: 1px solid rgba(163, 147, 191, 0.1);
+            position: relative;
+        }
+
+        .avatar-eyes {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .eye {
+            width: 6px;
+            height: 2px;
+            background: #a393bf;
+            box-shadow: 0 0 8px #a393bf;
+            border-radius: 2px;
+        }
+
+        .scene-details {
+            width: 55%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .location-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #7b6d94;
+            margin-bottom: 12px;
+        }
+
+        .narration-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #d1ced6;
+            font-style: italic;
+        }
+
+        /* Bottom Dialogue & Interaction Panel */
+        .interaction-panel {
+            background: linear-gradient(to top, rgba(5, 5, 8, 0.95) 80%, rgba(5, 5, 8, 0) 0%);
+            padding: 30px 40px 50px 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .dialogue-box {
+            max-width: 900px;
+            margin: 0 auto 25px auto;
+        }
+
+        .speaker-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #bfaee3;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .dialogue-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #eceaef;
+            min-height: 50px;
+        }
+
+        /* Choices Container */
+        .choices-container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            background: rgba(18, 16, 26, 0.7);
+            border: 1px solid rgba(163, 147, 191, 0.2);
+            color: #d1ced6;
+            padding: 14px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn:hover {
+            background: rgba(163, 147, 191, 0.12);
+            border-color: #bfaee3;
+            color: #fff;
+            transform: translateX(5px);
+        }
+
+        .choice-btn:active {
+            background: rgba(163, 147, 191, 0.2);
+        }
+
+        /* Configuration Modal Overlay */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 3, 5, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .settings-card {
+            background: #0f0f16;
+            border: 1px solid rgba(163, 147, 191, 0.2);
+            width: 90%;
+            max-width: 500px;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.9);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #bfaee3;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(163, 147, 191, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .setting-row {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .setting-label {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .setting-input select, .setting-input input[type="range"] {
+            background: #171724;
+            border: 1px solid rgba(163, 147, 191, 0.3);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .setting-input input[type="range"] {
+            accent-color: #a393bf;
+            cursor: pointer;
+        }
+
+        .close-modal-btn {
+            width: 100%;
+            background: #a393bf;
+            border: none;
+            color: #050508;
+            padding: 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+
+        .close-modal-btn:hover {
+            background: #bfaee3;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.15; }
+            50% { transform: scale(1.1); opacity: 0.35; }
+            100% { transform: scale(0.95); opacity: 0.15; }
+        }
+
+        /* Gamepad Indicator Overlay */
+        .gamepad-toast {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(20, 18, 28, 0.9);
+            border-left: 3px solid #63e6be;
+            padding: 12px 20px;
+            border-radius: 4px;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            color: #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 5;
+        }
+
+        .gamepad-toast.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: #63e6be;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #63e6be;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"></div>
+
+    <div class="game-container">
+        <!-- HUD / Top Bar -->
+        <header class="hud-header">
+            <div class="game-title">Ecos do Destino // Cap. I</div>
+            <button class="settings-btn" id="openSettingsBtn">⚙ CONFIGURAÇÕES</button>
+        </header>
+
+        <!-- Visual Stage Area -->
+        <main class="visual-stage">
+            <div class="scene-card">
+                <div class="character-avatar">
+                    <div class="avatar-glow"></div>
+                    <div class="avatar-silhouette">
+                        <div class="avatar-eyes">
+                            <div class="eye"></div>
+                            <div class="eye"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="scene-details">
+                    <div class="location-tag" id="locationTag">Rua Nebulosa - 01:47 AM</div>
+                    <p class="narration-text" id="narrationText">
+                        A chuva ácida bate suavemente contra as janelas da viatura. O ar carrega um segredo pesado.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Interface: Dialogue and Interaction Options -->
+        <footer class="interaction-panel">
+            <div class="dialogue-box">
+                <div class="speaker-name" id="speakerName">???</div>
+                <div class="dialogue-text" id="dialogueText">
+                    Você não deveria ter vindo me procurar a essa hora... Se a sua corporação descobrir o que eu sou, eles não vão hesitar em nos destruir.
+                </div>
+            </div>
+
+            <div class="choices-container" id="choicesContainer">
+                <!-- Injected dynamically via JS -->
+            </div>
+        </footer>
+    </div>
+
+    <!-- Configuration Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="settings-card">
+            <h2 class="modal-title">Configurações do Sistema</h2>
+            
+            <div class="setting-row">
+                <span class="setting-label">Qualidade Gráfica (Filtro)</span>
+                <div class="setting-input">
+                    <select id="graphicsQuality">
+                        <option value="cinematic">Cinematográfico (Pesado)</option>
+                        <option value="high" selected>Alta Performance</option>
+                        <option value="low">Econômico</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <span class="setting-label">Sensibilidade do Analógico</span>
+                <div class="setting-input">
+                    <input type="range" id="stickSensitivity" min="1" max="10" value="5">
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <span class="setting-label">Mapeamento do Controle</span>
+                <div class="setting-input">
+                    <select id="gamepadLayout">
+                        <option value="xbox">Xbox / Padrão PC</option>
+                        <option value="playstation">Playstation (DualShock)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="close-modal-btn" id="closeSettingsBtn">Confirmar e Salvar</button>
+        </div>
+    </div>
+
+    <!-- Gamepad Status Toast -->
+    <div class="gamepad-toast" id="gamepadToast">
+        <span class="dot"></span>
+        <span id="gamepadToastText">Controle Detectado! Use as Setas ou analógico para navegar.</span>
+    </div>
+
+    <script>
+        // Story Database Structure
+        const storyNodes = {
+            start: {
+                speaker: "???",
+                location: "Beco da Névoa - 01:47 AM",
+                dialogue: "Você não deveria ter vindo me procurar a essa hora... Se a sua corporação descobrir o que eu realmente sou, eles não vão hesitar em nos destruir.",
+                narration: "A névoa ao redor dele parece se mover de forma não-humana, viva. Seus olhos emitem um brilho sutil e assustador.",
+                choices: [
+                    { text: "“Eu não me importo com as regras deles. Vim te proteger.”", nextNode: "proteger" },
+                    { text: "“Estou aqui apenas pelo caso. Me diga o que você esconde.”", nextNode: "investigar" }
+                ]
+            },
+            proteger: {
+                speaker: "Ethan",
+                location: "Beco da Névoa - Próximo demais",
+                dialogue: "Proteger? Você está arriscando toda a sua carreira por uma anomalia... por um monstro. Mas... obrigado por vir.",
+                narration: "Ethan dá um passo à frente, diminuindo a distância. A tensão entre o dever e o sentimento se torna sufocante.",
+                choices: [
+                    { text: "[Aproximar-se] “Você não é um monstro para mim.”", nextNode: "romance_branch" },
+                    { text: "[Olhar ao redor] “Precisamos sair daqui antes que os drones nos vejam.”", nextNode: "fuga_branch" }
+                ]
+            },
+            investigar: {
+                speaker: "Ethan",
+                location: "Beco da Névoa - Recuando",
+                dialogue: "Então é isso? Apenas o seu trabalho? Achei que o que aconteceu entre nós na semana passada significasse algo mais...",
+                narration: "Ele recua para as sombras profundas do beco, a expressão machucada, ocultando os fios cibernéticos/místicos que emanam de suas mãos.",
+                choices: [
+                    { text: "“Significou algo. Mas se eu não reportar dados falsos, eles vão rastrear você.”", nextNode: "proteger" },
+                    { text: "“Sentimentos não mudam os fatos. O que você é?”", nextNode: "frio_branch" }
+                ]
+            },
+            romance_branch: {
+                speaker: "Ethan",
+                location: "Beco da Névoa - Linha Cruzada",
+                dialogue: "Se cruzarmos essa linha, não haverá volta. O destino do mundo ou o nosso... teremos que escolher um dia.",
+                narration: "A atmosfera dark se intensifica. O toque dele é frio, mas carregado de uma energia eletrizante. O amor proibido agora é um pacto selado.",
+                choices: [
+                    { text: "Recomeçar Demonstração", nextNode: "start" }
+                ]
+            },
+            fuga_branch: {
+                speaker: "Sistema de Alerta",
+                location: "Céus da Cidade Industrial",
+                dialogue: "*BEEP* Proximidade de Drone de Varredura detectada a 30 metros.",
+                narration: "Luzes vermelhas cortam a névoa. Ethan segura sua mão firmemente. É hora de correr ou lutar contra a sua própria corporação.",
+                choices: [
+                    { text: "Recomeçar Demonstração", nextNode: "start" }
+                ]
+            },
+            frio_branch: {
+                speaker: "Ethan",
+                location: "As Sombras do Beco",
+                dialogue: "Se quer tanto saber... veja com seus próprios olhos.",
+                narration: "As sombras engolem Ethan completamente e um par de asas de pura energia escura se abre. O mistério se revela da forma mais perigosa possível.",
+                choices: [
+                    { text: "Recomeçar Demonstração", nextNode: "start" }
+                ]
+            }
+        };
+
+        let currentNode = "start";
+        let activeChoiceIndex = 0;
+
+        // UI Elements
+        const speakerNameEl = document.getElementById("speakerName");
+        const locationTagEl = document.getElementById("locationTag");
+        const dialogueTextEl = document.getElementById("dialogueText");
+        const narrationTextEl = document.getElementById("narrationText");
+        const choicesContainerEl = document.getElementById("choicesContainer");
+        const settingsModalEl = document.getElementById("settingsModal");
+        const openSettingsBtn = document.getElementById("openSettingsBtn");
+        const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+        const gamepadToastEl = document.getElementById("gamepadToast");
+
+        // Render Story Node
+        function renderNode(nodeKey) {
+            currentNode = nodeKey;
+            const node = storyNodes[nodeKey];
+            
+            speakerNameEl.innerText = node.speaker;
+            locationTagEl.innerText = node.location;
+            dialogueTextEl.innerText = node.dialogue;
+            narrationTextEl.innerText = node.narration;
+            
+            choicesContainerEl.innerHTML = "";
+            node.choices.forEach((choice, index) => {
+                const button = document.createElement("button");
+                button.className = "choice-btn";
+                button.innerText = choice.text;
+                button.onclick = () => selectChoice(choice.nextNode);
+                choicesContainerEl.appendChild(button);
+            });
+            
+            activeChoiceIndex = 0;
+            updateChoiceFocus();
+        }
+
+        function selectChoice(nextNodeKey) {
+            renderNode(nextNodeKey);
+        }
+
+        function updateChoiceFocus() {
+            const buttons = choicesContainerEl.querySelectorAll(".choice-btn");
+            buttons.forEach((btn, idx) => {
+                if (idx === activeChoiceIndex) {
+                    btn.style.borderColor = "#bfaee3";
+                    btn.style.background = "rgba(163, 147, 191, 0.15)";
+                    btn.style.transform = "translateX(8px)";
+                } else {
+                    btn.style.borderColor = "rgba(163, 147, 191, 0.2)";
+                    btn.style.background = "rgba(18, 16, 26, 0.7)";
+                    btn.style.transform = "translateX(0)";
+                }
+            });
+        }
+
+        // Keyboard Navigation (Fallback Engine Controls)
+        window.addEventListener("keydown", (e) => {
+            const buttons = choicesContainerEl.querySelectorAll(".choice-btn");
+            if (e.key === "ArrowDown" || e.key === "S" || e.key === "s") {
+                if (activeChoiceIndex < buttons.length - 1) {
+                    activeChoiceIndex++;
+                    updateChoiceFocus();
+                }
+            } else if (e.key === "ArrowUp" || e.key === "W" || e.key === "w") {
+                if (activeChoiceIndex > 0) {
+                    activeChoiceIndex--;
+                    updateChoiceFocus();
+                }
+            } else if (e.key === "Enter" || e.key === " ") {
+                if (buttons[activeChoiceIndex]) {
+                    buttons[activeChoiceIndex].click();
+                }
+            }
+        });
+
+        // Advanced Web Gamepad API Implementation for Real Controllers
+        let gamepadIndex = null;
+
+        window.addEventListener("gamepadconnected", (e) => {
+            gamepadIndex = e.gamepad.index;
+            showGamepadToast("Controle Conectado: " + e.gamepad.id);
+        });
+
+        window.addEventListener("gamepaddisconnected", (e) => {
+            gamepadIndex = null;
+            showGamepadToast("Controle Desconectado.");
+        });
+
+        function showGamepadToast(text) {
+            gamepadToastEl.querySelector("#gamepadToastText").innerText = text;
+            gamepadToastEl.classList.add("visible");
+            setTimeout(() => {
+                gamepadToastEl.classList.remove("visible");
+            }, 4000);
+        }
+
+        // Gamepad polling loop for Input Detection
+        let lastInputTime = 0;
+        function processGamepadInput() {
+            if (gamepadIndex !== null) {
+                const gp = navigator.getGamepads()[gamepadIndex];
+                if (!gp) return;
+
+                const now = performance.now();
+                if (now - lastInputTime > 250) { // Debounce limit (250ms)
+                    
+                    // D-Pad or Left Stick Vertical Axis Movement
+                    const stickY = gp.axes[1];
+                    const dpadUp = gp.buttons[12]?.pressed;
+                    const dpadDown = gp.buttons[13]?.pressed;
+
+                    const buttons = choicesContainerEl.querySelectorAll(".choice-btn");
+
+                    if (stickY > 0.5 || dpadDown) {
+                        if (activeChoiceIndex < buttons.length - 1) {
+                            activeChoiceIndex++;
+                            updateChoiceFocus();
+                            lastInputTime = now;
+                        }
+                    } else if (stickY < -0.5 || dpadUp) {
+                        if (activeChoiceIndex > 0) {
+                            activeChoiceIndex--;
+                            updateChoiceFocus();
+                            lastInputTime = now;
+                        }
+                    }
+
+                    // Button A (Xbox) / Cross (Playstation) to select
+                    if (gp.buttons[0].pressed) {
+                        if (buttons[activeChoiceIndex]) {
+                            buttons[activeChoiceIndex].click();
+                            lastInputTime = now;
+                        }
+                    }
+
+                    // Button Y (Xbox) / Triangle (PS) to toggle settings
+                    if (gp.buttons[3].pressed) {
+                        toggleModal();
+                        lastInputTime = now;
+                    }
+                }
+            }
+            requestAnimationFrame(processGamepadInput);
+        }
+
+        // Modals & Settings logic
+        function toggleModal() {
+            settingsModalEl.classList.toggle("active");
+        }
+
+        openSettingsBtn.addEventListener("click", toggleModal);
+        closeSettingsBtn.addEventListener("click", toggleModal);
+
+        // Initialize Game Window
+        renderNode("start");
+        requestAnimationFrame(processGamepadInput);
+    </script>
+</body>
+</html>
